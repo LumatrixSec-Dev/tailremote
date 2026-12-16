@@ -11,9 +11,9 @@
 **[Website](https://tailremote.com/de)** &nbsp;·&nbsp; **[Docs](https://tailremote.com/de/docs)** &nbsp;·&nbsp; **[SKILL.md](../../SKILL.md)** &nbsp;·&nbsp; **[Unterstützen](https://buymeacoffee.com/lewisorton)**
 
 <sub>
-<a href="../../README.md">English</a> ·
+<a href="../../README.md">繁體中文</a> ·
+<a href="README.en.md">English</a> ·
 <a href="README.zh-CN.md">简体中文</a> ·
-<a href="README.zh-TW.md">繁體中文</a> ·
 <a href="README.ja.md">日本語</a> ·
 <a href="README.ko.md">한국어</a> ·
 <b>Deutsch</b> ·

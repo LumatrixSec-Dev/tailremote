@@ -11,9 +11,9 @@
 **[官方网站](https://tailremote.com/zh)** &nbsp;·&nbsp; **[文档](https://tailremote.com/zh/docs)** &nbsp;·&nbsp; **[SKILL.md](../../SKILL.md)** &nbsp;·&nbsp; **[赞助支持](https://buymeacoffee.com/lewisorton)**
 
 <sub>
-<a href="../../README.md">English</a> ·
+<a href="../../README.md">繁體中文</a> ·
+<a href="README.en.md">English</a> ·
 <b>简体中文</b> ·
-<a href="README.zh-TW.md">繁體中文</a> ·
 <a href="README.ja.md">日本語</a> ·
 <a href="README.ko.md">한국어</a> ·
 <a href="README.de.md">Deutsch</a> ·
