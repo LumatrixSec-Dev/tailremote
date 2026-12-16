@@ -379,7 +379,7 @@ static void on_keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial
         tr_panel_start_peer_probe_async(p);
         tr_panel_relayout(p);
         p->last_refresh_ms = tr_panel_monotonic_ms();
-        tr_panel_show_toast(p, "Devices refreshed", 1400);
+        tr_panel_show_toast(p, TR_("Devices refreshed"), 1400);
     }
 }
 

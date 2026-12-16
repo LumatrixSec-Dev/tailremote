@@ -149,6 +149,7 @@ int tr_panel_render_preview(const tr_panel_config_t *cfg) {
         fprintf(stderr, "Cannot render preview: libcairo.so.2 is not installed.\n");
         return 1;
     }
+    tr_panel_i18n_init(gfx.has_pango);
 
     int scale = (cfg->preview_scale >= 1 && cfg->preview_scale <= 4) ? cfg->preview_scale : 2;
     int w = TR_PANEL_DEFAULT_W;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tr_omarchy.h"
+#include "tr_panel_i18n.h"
 #include "tr_panel_state.h"
 
 struct wl_shm;

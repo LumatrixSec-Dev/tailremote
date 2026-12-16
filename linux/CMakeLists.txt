@@ -138,6 +138,7 @@ set(TR_LINUX_SOURCES
   src/panel/tr_panel_peer_actions.c
   src/panel/tr_panel_events.c
   src/panel/tr_panel_wayland.c
+  src/panel/tr_panel_i18n.c
   "${TR_SHARED_DIR}/MiniQr.c"
   src/main.c
   ${TR_WL_GENERATED_SRCS}
@@ -189,6 +190,12 @@ include(CTest)
 if(BUILD_TESTING)
   add_executable(test_transfer_pacer tests/test_transfer_pacer.c)
   add_test(NAME test_transfer_pacer COMMAND test_transfer_pacer)
+
+  add_executable(test_panel_i18n tests/test_panel_i18n.c src/panel/tr_panel_i18n.c)
+  target_include_directories(test_panel_i18n PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/panel")
+  target_compile_definitions(test_panel_i18n PRIVATE _GNU_SOURCE)
+  target_compile_options(test_panel_i18n PRIVATE -Wall -Wextra -Werror)
+  add_test(NAME test_panel_i18n COMMAND test_panel_i18n)
 
   add_executable(test_capture_fit tests/test_capture_fit.c)
   target_compile_definitions(test_capture_fit PRIVATE _GNU_SOURCE)

@@ -239,6 +239,7 @@ int tr_panel_run(const tr_panel_config_t *cfg) {
         fprintf(stderr, "TailRemote Hub UI requires libcairo.so.2 (install cairo + pango).\n");
         return 1;
     }
+    tr_panel_i18n_init(p.gfx.has_pango);
 
     p.display = wl_display_connect(NULL);
     if (!p.display) {
@@ -383,7 +384,7 @@ int tr_panel_run(const tr_panel_config_t *cfg) {
                 if (now >= peer->waking_until_ms) {
                     peer->waking_until_ms = 0;
                     snprintf(peer->wake_feedback, sizeof(peer->wake_feedback), "%s",
-                             peer->pending_wake_feedback[0] ? peer->pending_wake_feedback : "Wake signal sent");
+                             peer->pending_wake_feedback[0] ? peer->pending_wake_feedback : TR_("Wake signal sent"));
                     peer->wake_feedback_is_err = peer->pending_wake_is_err;
                     peer->wake_feedback_until_ms = now + 4000;
                     p.dirty = true;

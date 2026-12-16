@@ -11,6 +11,7 @@ enum {
 
 void tr_panel_show_toast(tr_wl_panel_t *p, const char *msg, int64_t duration_ms) {
     snprintf(p->state.toast_text, sizeof(p->state.toast_text), "%s", msg);
+    tr_panel_utf8_trim(p->state.toast_text);
     p->state.toast_until_ms = tr_panel_monotonic_ms() + duration_ms;
     p->dirty = true;
 }
@@ -24,13 +25,13 @@ static void panel_finalize_ai_fix(tr_wl_panel_t *p) {
     p->pending_ai_fix.active = false;
     if (p->pending_ai_fix.term_ok) {
         char toast[96];
-        snprintf(toast, sizeof(toast), "Opened %s to troubleshoot",
+        snprintf(toast, sizeof(toast), TR_("Opened %s to troubleshoot"),
                  p->pending_ai_fix.cli[0] ? p->pending_ai_fix.cli : "AI CLI");
         tr_panel_show_toast(p, toast, 2400);
     } else if (p->pending_ai_fix.copy_ok) {
-        tr_panel_show_toast(p, "Copied prompt for AI", 2400);
+        tr_panel_show_toast(p, TR_("Copied prompt for AI"), 2400);
     } else {
-        tr_panel_show_toast(p, "Clipboard copy failed", 2400);
+        tr_panel_show_toast(p, TR_("Clipboard copy failed"), 2400);
     }
 }
 
@@ -96,7 +97,7 @@ static void panel_apply_clip_result(tr_wl_panel_t *p, int kind, uint32_t gen,
         return;
     }
     if (!ok) {
-        tr_panel_show_toast(p, "Clipboard copy failed", 2200);
+        tr_panel_show_toast(p, TR_("Clipboard copy failed"), 2200);
         return;
     }
     if (kind == TR_CLIP_OP_SHARE_URL) {
@@ -228,17 +229,17 @@ static void action_ai_fix(tr_wl_panel_t *p) {
                                                    : "Linux/Wayland";
     const char *ts_status = p->state.network_error[0] ? p->state.network_error
                           : p->state.url[0]           ? p->state.url
-                                                      : "not connected";
+                                                      : TR_("not connected");
     char prompt[1024];
     snprintf(prompt, sizeof(prompt),
-             "Help me troubleshoot TailRemote on %s (host: %s). "
-             "Status: Tailscale=%s; tailremote host=%s%s%s. "
-             "Please help get Tailscale (tailscale up / serve), hardware video encoding "
-             "(NVENC / VA-API), and Hyprland screen capture working cleanly.",
+             TR_("Help me troubleshoot TailRemote on %s (host: %s). "
+                 "Status: Tailscale=%s; tailremote host=%s%s%s. "
+                 "Please help get Tailscale (tailscale up / serve), hardware video encoding "
+                 "(NVENC / VA-API), and Hyprland screen capture working cleanly."),
              platform_label,
              p->state.hostname[0] ? p->state.hostname : "linux-host",
              ts_status,
-             p->state.host_running ? "reachable" : "not reachable",
+             p->state.host_running ? TR_("reachable") : TR_("not reachable"),
              p->state.direct_error[0] ? "; directError=" : "",
              p->state.direct_error[0] ? p->state.direct_error : "");
 
@@ -247,7 +248,7 @@ static void action_ai_fix(tr_wl_panel_t *p) {
     pid_t helper_pid = -1;
     (void)tr_omarchy_launch_ai_fix_async(prompt, cli, sizeof(cli), &copy_pid, &helper_pid);
     if (copy_pid <= 0 && helper_pid <= 0) {
-        tr_panel_show_toast(p, "Install wl-clipboard to copy", 2400);
+        tr_panel_show_toast(p, TR_("Install wl-clipboard to copy"), 2400);
         return;
     }
 
@@ -270,27 +271,27 @@ static void action_ai_fix(tr_wl_panel_t *p) {
 
 void tr_panel_action_copy_url(tr_wl_panel_t *p) {
     if (!p->state.url[0]) {
-        tr_panel_show_toast(p, "No Share URL available", 1800);
+        tr_panel_show_toast(p, TR_("No Share URL available"), 1800);
         return;
     }
     pid_t pid = tr_omarchy_copy_text_spawn(p->state.url);
     if (pid > 0) {
         panel_track_clip_copy(p, pid, TR_CLIP_OP_SHARE_URL, 0, NULL);
     } else {
-        tr_panel_show_toast(p, "Install wl-clipboard to copy", 2200);
+        tr_panel_show_toast(p, TR_("Install wl-clipboard to copy"), 2200);
     }
 }
 
 void tr_panel_action_copy_direct_url(tr_wl_panel_t *p) {
     if (!p->state.direct_url[0]) {
-        tr_panel_show_toast(p, "No Direct Network URL available", 1800);
+        tr_panel_show_toast(p, TR_("No Direct Network URL available"), 1800);
         return;
     }
     pid_t pid = tr_omarchy_copy_text_spawn(p->state.direct_url);
     if (pid > 0) {
         panel_track_clip_copy(p, pid, TR_CLIP_OP_DIRECT_URL, 0, NULL);
     } else {
-        tr_panel_show_toast(p, "Install wl-clipboard to copy", 2200);
+        tr_panel_show_toast(p, TR_("Install wl-clipboard to copy"), 2200);
     }
 }
 
@@ -303,7 +304,7 @@ void tr_panel_relayout(tr_wl_panel_t *p) {
 
 static void action_toggle_direct(tr_wl_panel_t *p) {
     if (!p->state.host_running || p->state.host_port == 0) {
-        tr_panel_show_toast(p, "Start TailRemote host to enable Direct Network", 2200);
+        tr_panel_show_toast(p, TR_("Start TailRemote host to enable Direct Network"), 2200);
         return;
     }
     p->state.port_editing = false;
@@ -311,7 +312,7 @@ static void action_toggle_direct(tr_wl_panel_t *p) {
     const char *payload = next ? "{\"enabled\":true}" : "{\"enabled\":false}";
     char err[128] = {0};
     if (!tr_panel_post_local_direct(p->state.host_port, payload, &p->state, err, sizeof(err))) {
-        tr_panel_show_toast(p, err[0] ? err : "Failed to update Direct Network listener", 2200);
+        tr_panel_show_toast(p, err[0] ? err : TR_("Failed to update Direct Network listener"), 2200);
         return;
     }
     if (p->state.direct_enabled && p->state.direct_addr_count == 0) {
@@ -336,7 +337,7 @@ void tr_panel_action_commit_port_edit(tr_wl_panel_t *p) {
     if (!p->state.port_buf[0] || !end || *end != '\0' ||
         !tr_settings_is_valid_direct_port((int)val, p->state.host_port)) {
         p->state.port_err = true;
-        tr_panel_show_toast(p, "Port must be 1024-65535 (not 7443/17581)", 2400);
+        tr_panel_show_toast(p, TR_("Port must be 1024-65535 (not 7443/17581)"), 2400);
         return;
     }
     uint16_t cur = p->state.direct_port ? p->state.direct_port : TR_DIRECT_DEFAULT_PORT;
@@ -355,7 +356,7 @@ void tr_panel_action_commit_port_edit(tr_wl_panel_t *p) {
         return;
     }
     if (!p->state.host_running || p->state.host_port == 0) {
-        tr_panel_show_toast(p, "TailRemote host is not running", 2000);
+        tr_panel_show_toast(p, TR_("TailRemote host is not running"), 2000);
         return;
     }
     char payload[48];
@@ -363,13 +364,13 @@ void tr_panel_action_commit_port_edit(tr_wl_panel_t *p) {
     char err[128] = {0};
     if (!tr_panel_post_local_direct(p->state.host_port, payload, &p->state, err, sizeof(err))) {
         p->state.port_err = true;
-        tr_panel_show_toast(p, err[0] ? err : "Failed to update Direct Network port", 2400);
+        tr_panel_show_toast(p, err[0] ? err : TR_("Failed to update Direct Network port"), 2400);
         return;
     }
     p->state.port_editing = false;
     p->state.port_err = false;
     tr_panel_update_direct_url_and_qr(&p->state);
-    tr_panel_show_toast(p, "Direct Network port updated", 1800);
+    tr_panel_show_toast(p, TR_("Direct Network port updated"), 1800);
 }
 
 static void action_cycle_direct_addr(tr_wl_panel_t *p) {
@@ -381,16 +382,16 @@ static void action_cycle_direct_addr(tr_wl_panel_t *p) {
 
 static void action_rotate_direct_token(tr_wl_panel_t *p) {
     if (!p->state.host_running || p->state.host_port == 0) {
-        tr_panel_show_toast(p, "TailRemote host is not running", 2000);
+        tr_panel_show_toast(p, TR_("TailRemote host is not running"), 2000);
         return;
     }
     char err[128] = {0};
     if (!tr_panel_post_local_direct(p->state.host_port, "{\"rotate\":true}", &p->state, err, sizeof(err))) {
-        tr_panel_show_toast(p, err[0] ? err : "Failed to rotate Direct Network token", 2000);
+        tr_panel_show_toast(p, err[0] ? err : TR_("Failed to rotate Direct Network token"), 2000);
         return;
     }
     tr_panel_update_direct_url_and_qr(&p->state);
-    tr_panel_show_toast(p, "Direct Network token rotated", 1600);
+    tr_panel_show_toast(p, TR_("Direct Network token rotated"), 1600);
 }
 
 static void action_toggle_launch_at_login(tr_wl_panel_t *p) {
@@ -399,7 +400,7 @@ static void action_toggle_launch_at_login(tr_wl_panel_t *p) {
         p->state.launch_at_login = next;
         p->dirty = true;
     } else {
-        tr_panel_show_toast(p, "Could not update autostart entry", 2000);
+        tr_panel_show_toast(p, TR_("Could not update autostart entry"), 2000);
     }
 }
 
@@ -411,7 +412,7 @@ static void action_peer_copy_url(tr_wl_panel_t *p, int idx) {
     if (pid > 0) {
         panel_track_clip_copy(p, pid, TR_CLIP_OP_PEER_URL, 0, peer->id);
     } else {
-        tr_panel_show_toast(p, "Install wl-clipboard to copy", 2200);
+        tr_panel_show_toast(p, TR_("Install wl-clipboard to copy"), 2200);
     }
 }
 
@@ -464,7 +465,7 @@ void tr_panel_handle_click(tr_wl_panel_t *p, tr_hit_t hit) {
         break;
     case TR_HIT_FOOTER_VERSION: {
         char msg[96];
-        snprintf(msg, sizeof(msg), "TailRemote v%s — Up to date",
+        snprintf(msg, sizeof(msg), TR_("TailRemote v%s — Up to date"),
                  p->state.version[0] ? p->state.version : TAILREMOTE_VERSION);
         tr_panel_show_toast(p, msg, 1800);
         break;
